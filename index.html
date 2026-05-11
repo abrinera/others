@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Maternity App — Implementation Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --rose: #e8425a;
+    --rose-light: #fce8ec;
+    --rose-mid: #f4bbc5;
+    --teal: #1a9e89;
+    --teal-light: #e0f4f1;
+    --amber: #d97f2a;
+    --amber-light: #fdf0e0;
+    --slate: #1e2535;
+    --slate-mid: #3a4260;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --gray-border: #e5e7eb;
+    --white: #ffffff;
+    --ink: #0f1623;
+    --ff-display: 'DM Serif Display', serif;
+    --ff-body: 'Syne', sans-serif;
+    --ff-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--ff-body);
+    background: #f7f5f2;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--slate);
+    color: white;
+    padding: 48px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: rgba(232,66,90,0.15);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 30%;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(26,158,137,0.1);
+  }
+  .header-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: var(--ff-display);
+    font-size: 38px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: #a8b4c8;
+  }
+  .header-sub {
+    font-size: 13px;
+    color: #8899b4;
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+  .header-pills {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: 880px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  /* ── PHASE NAV ── */
+  .phase-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 32px;
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+  }
+  .phase-btn {
+    flex: 1;
+    padding: 12px 8px;
+    font-family: var(--ff-body);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    background: white;
+    color: var(--gray);
+    border-right: 1px solid var(--gray-border);
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .phase-btn:last-child { border-right: none; }
+  .phase-btn.active { background: var(--slate); color: white; }
+  .phase-btn:hover:not(.active) { background: var(--gray-light); }
+  .phase-num {
+    display: block;
+    font-size: 18px;
+    font-family: var(--ff-display);
+    font-weight: 400;
+    margin-bottom: 2px;
+    color: var(--rose);
+  }
+  .phase-btn.active .phase-num { color: #f4bbc5; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .sec-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .sec-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .sec-icon.rose { background: var(--rose-light); }
+  .sec-icon.teal { background: var(--teal-light); }
+  .sec-icon.amber { background: var(--amber-light); }
+  .sec-icon.slate { background: #e8eaf0; }
+  .sec-title { font-family: var(--ff-display); font-size: 26px; font-weight: 400; line-height: 1.2; }
+  .sec-desc { font-size: 13px; color: var(--gray); margin-top: 4px; }
+
+  /* ── GRID ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 600px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .phase-btn { padding: 10px 4px; font-size: 10px; }
+    .phase-num { font-size: 14px; }
+    .header { padding: 32px 20px 28px; }
+    .header h1 { font-size: 28px; }
+    .wrapper { padding: 20px 14px 48px; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: white;
+    border: 1px solid var(--gray-border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .card-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .card-label.rose { color: var(--rose); }
+  .card-label.teal { color: var(--teal); }
+  .card-label.amber { color: var(--amber); }
+  .card-label.slate { color: var(--slate-mid); }
+
+  /* ── TASK LIST ── */
+  .task { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--gray-border); align-items: flex-start; }
+  .task:last-child { border-bottom: none; }
+  .task-marker {
+    width: 20px; height: 20px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .tm-rose { background: var(--rose-light); color: var(--rose); }
+  .tm-teal { background: var(--teal-light); color: var(--teal); }
+  .tm-amber { background: var(--amber-light); color: var(--amber); }
+  .tm-gray { background: var(--gray-light); color: var(--gray); }
+  .task-body { flex: 1; }
+  .task-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .task-desc { font-size: 12px; color: var(--gray); margin-top: 2px; line-height: 1.5; }
+
+  /* ── FLOW STEPS ── */
+  .flow { position: relative; padding-left: 28px; }
+  .flow::before {
+    content: '';
+    position: absolute; left: 8px; top: 16px; bottom: 16px;
+    width: 1px; background: var(--gray-border);
+  }
+  .flow-step { position: relative; padding: 10px 0 10px 16px; }
+  .flow-dot {
+    position: absolute; left: -20px; top: 16px;
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid white;
+  }
+  .fd-rose { background: var(--rose); box-shadow: 0 0 0 2px var(--rose-mid); }
+  .fd-teal { background: var(--teal); box-shadow: 0 0 0 2px #9fd9d0; }
+  .fd-amber { background: var(--amber); box-shadow: 0 0 0 2px #f0c888; }
+  .flow-step-num {
+    font-family: var(--ff-mono);
+    font-size: 10px; font-weight: 500;
+    color: var(--gray);
+    margin-bottom: 2px;
+  }
+  .flow-step-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .flow-step-desc { font-size: 12px; color: var(--gray); margin-top: 3px; line-height: 1.5; }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: var(--slate);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    color: #c8d0e0;
+    line-height: 1.7;
+    margin-top: 8px;
+    overflow-x: auto;
+  }
+  .kw { color: #7ec8e3; }
+  .str { color: #b5e890; }
+  .cm { color: #5a6a88; font-style: italic; }
+  .fn { color: #f4bbc5; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px; border-radius: 20px;
+  }
+  .b-rose { background: var(--rose-light); color: var(--rose); }
+  .b-teal { background: var(--teal-light); color: var(--teal); }
+  .b-amber { background: var(--amber-light); color: var(--amber); }
+  .b-gray { background: var(--gray-light); color: var(--gray); }
+  .b-slate { background: #e0e3ec; color: var(--slate-mid); }
+
+  /* ── ALERT ── */
+  .alert {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .a-warn { background: var(--amber-light); color: #7a4a10; border: 1px solid #f0c888; }
+  .a-info { background: var(--teal-light); color: #0e5e52; border: 1px solid #9fd9d0; }
+  .a-danger { background: var(--rose-light); color: #8b1e30; border: 1px solid var(--rose-mid); }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    background: var(--slate); color: white;
+    padding: 8px 12px; text-align: left;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child { border-radius: 0 8px 0 0; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--gray-border); vertical-align: top; color: var(--ink); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #fafafa; }
+
+  /* ── TIMELINE ── */
+  .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .timeline { grid-template-columns: 1fr; } }
+  .tl-col-header {
+    font-family: var(--ff-display);
+    font-size: 20px; font-style: italic;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid;
+  }
+  .tl-col-header.rose { color: var(--rose); border-color: var(--rose); }
+  .tl-col-header.teal { color: var(--teal); border-color: var(--teal); }
+  .tl-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    position: relative;
+    padding-left: 28px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .tl-item.rose { background: var(--rose-light); color: #8b1e30; }
+  .tl-item.rose::before { background: var(--rose); }
+  .tl-item.teal { background: var(--teal-light); color: #0e5e52; }
+  .tl-item.teal::before { background: var(--teal); }
+  .tl-item-sub { font-size: 11px; font-weight: 400; color: var(--gray); margin-top: 2px; }
+
+  /* ── STACK GRID ── */
+  .stack-item {
+    background: white;
+    border: 1px solid var(--gray-border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .stack-layer { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); margin-bottom: 4px; }
+  .stack-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .stack-why { font-size: 11px; color: var(--gray); margin-top: 4px; line-height: 1.45; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--gray-border); margin: 20px 0; }
+
+  /* ── PRINT ── */
+  @media print {
+    .phase-nav { display: none; }
+    .section { display: block !important; page-break-before: always; }
+    .section:first-of-type { page-break-before: avoid; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">Maternity Support App · Prototype</div>
+  <h1>Backend Implementation<br><em>Plan & Sprint Guide</em></h1>
+  <p class="header-sub">Supabase + n8n + IndexedDB · Online/Offline AI chat · 2-day prototype sprint</p>
+  <div class="header-pills">
+    <span class="pill">Next.js</span>
+    <span class="pill">Supabase</span>
+    <span class="pill">Dexie.js (IndexedDB)</span>
+    <span class="pill">n8n</span>
+    <span class="pill">Zustand</span>
+    <span class="pill">PWA</span>
+    <span class="pill">Bangla / English</span>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <nav class="phase-nav">
+    <button class="phase-btn active" onclick="show('overview')">
+      <span class="phase-num">0</span>Overview
+    </button>
+    <button class="phase-btn" onclick="show('day1')">
+      <span class="phase-num">1</span>Day 1
+    </button>
+    <button class="phase-btn" onclick="show('day2')">
+      <span class="phase-num">2</span>Day 2
+    </button>
+    <button class="phase-btn" onclick="show('schema')">
+      <span class="phase-num">3</span>DB Schema
+    </button>
+    <button class="phase-btn" onclick="show('offline')">
+      <span class="phase-num">4</span>Offline AI
+    </button>
+    <button class="phase-btn" onclick="show('chat')">
+      <span class="phase-num">5</span>Chat Sync
+    </button>
+    <button class="phase-btn" onclick="show('stack')">
+      <span class="phase-num">6</span>Stack
+    </button>
+  </nav>
+
+  <!-- ══════════ OVERVIEW ══════════ -->
+  <div id="overview" class="section active">
+    <div class="sec-header">
+      <div class="sec-icon rose">🗺️</div>
+      <div>
+        <div class="sec-title">Full Implementation Overview</div>
+        <div class="sec-desc">What you're building, what to skip, and the 2-day game plan.</div>
+      </div>
+    </div>
+
+    <div class="alert a-warn">
+      <span class="alert-icon">⚠️</span>
+      <span><strong>Prototype mode rules:</strong> Skip authentication, RLS, and production security for now. Hard-code user_id = 1. The <strong>only</strong> goal is a working online + offline AI chat flow.</span>
+    </div>
+
+    <div class="timeline">
+      <div>
+        <div class="tl-col-header rose">Day 1 — Foundation</div>
+        <div class="tl-item rose">Supabase project + tables<div class="tl-item-sub">Create DB, connect to frontend</div></div>
+        <div class="tl-item rose">Dexie.js IndexedDB setup<div class="tl-item-sub">Local offline database</div></div>
+        <div class="tl-item rose">Chat dual-write pattern<div class="tl-item-sub">Dexie first, then Supabase async</div></div>
+        <div class="tl-item rose">Network status detection<div class="tl-item-sub">online/offline event listeners</div></div>
+        <div class="tl-item rose">Basic CRUD all tables<div class="tl-item-sub">profiles, journals, nutrition, appointments</div></div>
+      </div>
+      <div>
+        <div class="tl-col-header teal">Day 2 — AI + Offline</div>
+        <div class="tl-item teal">n8n webhook + AI pipeline<div class="tl-item-sub">Context payload → JSON response</div></div>
+        <div class="tl-item teal">Delta sync (change-gated)<div class="tl-item-sub">Only send new messages, not full history</div></div>
+        <div class="tl-item teal">AI JSON cache storage<div class="tl-item-sub">Save to Dexie + Supabase ai_cache</div></div>
+        <div class="tl-item teal">Offline chat UI<div class="tl-item-sub">Suggested chips → keyword match → reply</div></div>
+        <div class="tl-item teal">Sync queue flush on reconnect<div class="tl-item-sub">Push offline messages to Supabase</div></div>
+        <div class="tl-item teal">Basic PWA setup<div class="tl-item-sub">App shell caching via next-pwa</div></div>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label rose">✅ Build in prototype</div>
+        <div class="task"><div class="task-marker tm-rose">✓</div><div class="task-body"><div class="task-title">Online/offline detection</div></div></div>
+        <div class="task"><div class="task-marker tm-rose">✓</div><div class="task-body"><div class="task-title">Chat history (Supabase + Dexie)</div></div></div>
+        <div class="task"><div class="task-marker tm-rose">✓</div><div class="task-body"><div class="task-title">30-min AI context sync (delta only)</div></div></div>
+        <div class="task"><div class="task-marker tm-rose">✓</div><div class="task-body"><div class="task-title">AI JSON cache in IndexedDB</div></div></div>
+        <div class="task"><div class="task-marker tm-rose">✓</div><div class="task-body"><div class="task-title">Offline suggested questions UI</div></div></div>
+        <div class="task"><div class="task-marker tm-rose">✓</div><div class="task-body"><div class="task-title">Offline message queue + sync on reconnect</div></div></div>
+        <div class="task"><div class="task-marker tm-rose">✓</div><div class="task-body"><div class="task-title">Basic PWA (installable, shell cached)</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-label amber">🚫 Skip for now</div>
+        <div class="task"><div class="task-marker tm-gray">✗</div><div class="task-body"><div class="task-title">Authentication / user login</div></div></div>
+        <div class="task"><div class="task-marker tm-gray">✗</div><div class="task-body"><div class="task-title">Row Level Security (RLS)</div></div></div>
+        <div class="task"><div class="task-marker tm-gray">✗</div><div class="task-body"><div class="task-title">Vector DB / RAG / embeddings</div></div></div>
+        <div class="task"><div class="task-marker tm-gray">✗</div><div class="task-body"><div class="task-title">File uploads (milestone images)</div></div></div>
+        <div class="task"><div class="task-marker tm-gray">✗</div><div class="task-body"><div class="task-title">Realtime multi-device sync</div></div></div>
+        <div class="task"><div class="task-marker tm-gray">✗</div><div class="task-body"><div class="task-title">Voice notes / audio</div></div></div>
+        <div class="task"><div class="task-marker tm-gray">✗</div><div class="task-body"><div class="task-title">AI fine-tuning</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ DAY 1 ══════════ -->
+  <div id="day1" class="section">
+    <div class="sec-header">
+      <div class="sec-icon rose">⚡</div>
+      <div>
+        <div class="sec-title">Day 1 — Foundation</div>
+        <div class="sec-desc">Get Supabase wired, IndexedDB running, and chat saving in both places.</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label rose">Step 1 — Supabase Setup</div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">01</div>
+            <div class="flow-step-title">Create Supabase project</div>
+            <div class="flow-step-desc">supabase.com → New project → copy URL + anon key into .env.local</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">02</div>
+            <div class="flow-step-title">Run SQL migrations</div>
+            <div class="flow-step-desc">Paste the schema from the DB Schema tab into Supabase SQL Editor → Run</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">03</div>
+            <div class="flow-step-title">Install client</div>
+            <div class="flow-step-desc">npm install @supabase/supabase-js → create lib/supabaseClient.ts singleton</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">04</div>
+            <div class="flow-step-title">Test CRUD</div>
+            <div class="flow-step-desc">Insert a test row into profiles, read it back. Confirm connection works.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label teal">Step 2 — Dexie.js IndexedDB</div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">01</div>
+            <div class="flow-step-title">Install Dexie</div>
+            <div class="flow-step-desc">npm install dexie</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">02</div>
+            <div class="flow-step-title">Create db.ts file</div>
+            <div class="flow-step-desc">Define Dexie schema for messages, aiCache, syncMeta stores</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">03</div>
+            <div class="flow-step-title">Test local write/read</div>
+            <div class="flow-step-desc">Insert a test message → read it back → confirm IndexedDB is working</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">04</div>
+            <div class="flow-step-title">Set up syncMeta</div>
+            <div class="flow-step-desc">Store lastSyncedAt + hasChanges in Dexie syncMeta table (keyed by user)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full" style="margin-bottom:16px;">
+      <div class="card-label rose">Dexie Schema (lib/db.ts)</div>
+      <div class="code-block"><span class="kw">import</span> Dexie, { Table } <span class="kw">from</span> <span class="str">'dexie'</span>;
+
+<span class="kw">export class</span> <span class="fn">AppDB</span> <span class="kw">extends</span> Dexie {
+  messages!: Table;
+  aiCache!: Table;
+  syncMeta!: Table;
+
+  <span class="fn">constructor</span>() {
+    <span class="kw">super</span>(<span class="str">'MaternityApp'</span>);
+    <span class="kw">this</span>.version(1).stores({
+      messages:  <span class="str">'++id, conversation_id, created_at, is_synced'</span>,
+      aiCache:   <span class="str">'++id, user_id, generated_at, expires_at'</span>,
+      syncMeta:  <span class="str">'key'</span>  <span class="cm">// key = 'sync', stores lastSyncedAt + hasChanges</span>
+    });
+  }
+}
+
+<span class="kw">export const</span> db = <span class="kw">new</span> <span class="fn">AppDB</span>();</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label rose">Step 3 — Network Detection</div>
+        <div class="task">
+          <div class="task-marker tm-rose">1</div>
+          <div class="task-body">
+            <div class="task-title">Create useNetworkStatus hook</div>
+            <div class="task-desc">Listen to window 'online' and 'offline' events → update Zustand isOnline state</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">2</div>
+          <div class="task-body">
+            <div class="task-title">Zustand store</div>
+            <div class="task-desc">Store: { isOnline, setOnline } — accessed globally in chat, sync, and AI components</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">3</div>
+          <div class="task-body">
+            <div class="task-title">Offline banner in UI</div>
+            <div class="task-desc">Show a banner when isOnline = false. Tell user offline mode is active.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label teal">Step 4 — Dual-Write Chat</div>
+        <div class="task">
+          <div class="task-marker tm-teal">1</div>
+          <div class="task-body">
+            <div class="task-title">On message send → write to Dexie first</div>
+            <div class="task-desc">Always. Instant, no network needed. Set is_synced = false.</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">2</div>
+          <div class="task-body">
+            <div class="task-title">If online → write to Supabase async</div>
+            <div class="task-desc">Fire supabase.from('messages').insert() in background. On success, update Dexie is_synced = true.</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">3</div>
+          <div class="task-body">
+            <div class="task-title">Mark hasChanges = true in syncMeta</div>
+            <div class="task-desc">So the 30-min sync timer knows there's new data to send to AI.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full" style="margin-bottom:16px;">
+      <div class="card-label teal">Step 5 — CRUD all tables</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>What to implement</th><th>Priority</th></tr></thead>
+          <tbody>
+            <tr><td><strong>profiles</strong></td><td>Insert on first launch, read for context payload</td><td><span class="badge b-rose">Must</span></td></tr>
+            <tr><td><strong>conversations</strong></td><td>Create one conversation on app start (prototype = 1 conversation)</td><td><span class="badge b-rose">Must</span></td></tr>
+            <tr><td><strong>messages</strong></td><td>Insert on send, read for chat display (read from Dexie)</td><td><span class="badge b-rose">Must</span></td></tr>
+            <tr><td><strong>journals</strong></td><td>Insert mood + symptoms, read last 3 days for context</td><td><span class="badge b-rose">Must</span></td></tr>
+            <tr><td><strong>nutrition_logs</strong></td><td>Insert food log, read last 7 days for context</td><td><span class="badge b-rose">Must</span></td></tr>
+            <tr><td><strong>appointments</strong></td><td>Insert appointment, read next upcoming for context</td><td><span class="badge b-teal">Important</span></td></tr>
+            <tr><td><strong>ai_cache</strong></td><td>Written by sync function, read by offline chat</td><td><span class="badge b-teal">Day 2</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ DAY 2 ══════════ -->
+  <div id="day2" class="section">
+    <div class="sec-header">
+      <div class="sec-icon teal">🤖</div>
+      <div>
+        <div class="sec-title">Day 2 — AI Pipeline + Offline</div>
+        <div class="sec-desc">Wire n8n, build delta sync, and implement the full offline suggestion experience.</div>
+      </div>
+    </div>
+
+    <div class="alert a-info">
+      <span class="alert-icon">💡</span>
+      <span><strong>Key rule:</strong> Only send messages that changed since last sync (delta), not full history. Only sync if hasChanges = true in syncMeta.</span>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label teal">Step 1 — n8n Webhook</div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">01</div>
+            <div class="flow-step-title">Create n8n Webhook node</div>
+            <div class="flow-step-desc">POST /webhook/maternity-context — copy the webhook URL to your .env</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">02</div>
+            <div class="flow-step-title">Add Set node — format prompt</div>
+            <div class="flow-step-desc">Combine context fields into a structured system prompt with language, mood, symptoms, food, appointment, recent messages</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">03</div>
+            <div class="flow-step-title">Add OpenAI / Gemini node</div>
+            <div class="flow-step-desc">Prompt AI to respond ONLY with a JSON matching the ai_cache payload schema (no markdown, no preamble)</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">04</div>
+            <div class="flow-step-title">Respond with JSON</div>
+            <div class="flow-step-desc">Respond to Webhook node → returns AI JSON directly to frontend</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label rose">Step 2 — Context Builder</div>
+        <div class="task">
+          <div class="task-marker tm-rose">1</div>
+          <div class="task-body">
+            <div class="task-title">buildContextPayload() function</div>
+            <div class="task-desc">Reads from Dexie + Supabase and assembles the full payload to send to n8n</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">2</div>
+          <div class="task-body">
+            <div class="task-title">Fields to include</div>
+            <div class="task-desc">language, last 3-day mood/symptoms, upcoming appointment, last week food logs, due date, current date, relationship_to_mother, location</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">3</div>
+          <div class="task-body">
+            <div class="task-title">Delta messages (max 20)</div>
+            <div class="task-desc">Query Dexie messages where created_at > lastSyncedAt, slice to last 20</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">4</div>
+          <div class="task-body">
+            <div class="task-title">Send summarised data, not raw rows</div>
+            <div class="task-desc">Reduce nutrition logs → "ate rice, fish, vegetables this week" not 40 DB rows</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full" style="margin-bottom:16px;">
+      <div class="card-label teal">Step 3 — Sync Timer Logic</div>
+      <div class="code-block"><span class="cm">// useSyncTimer.ts — runs every 30 minutes, change-gated</span>
+<span class="kw">const</span> SYNC_INTERVAL = 30 * 60 * 1000;
+
+<span class="kw">useEffect</span>(() => {
+  <span class="kw">const</span> timer = <span class="fn">setInterval</span>(<span class="kw">async</span> () => {
+    <span class="kw">if</span> (!isOnline) <span class="kw">return</span>;  <span class="cm">// skip if offline</span>
+
+    <span class="kw">const</span> meta = <span class="kw">await</span> db.syncMeta.<span class="fn">get</span>(<span class="str">'sync'</span>);
+    <span class="kw">if</span> (!meta?.hasChanges) <span class="kw">return</span>;  <span class="cm">// skip if nothing changed</span>
+
+    <span class="kw">const</span> payload = <span class="kw">await</span> <span class="fn">buildContextPayload</span>(meta.lastSyncedAt);
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(process.env.N8N_WEBHOOK_URL, {
+      method: <span class="str">'POST'</span>,
+      body: <span class="fn">JSON.stringify</span>(payload)
+    });
+    <span class="kw">const</span> aiJson = <span class="kw">await</span> res.<span class="fn">json</span>();
+
+    <span class="cm">// Save to both Dexie and Supabase</span>
+    <span class="kw">await</span> db.aiCache.<span class="fn">put</span>({ user_id: 1, json_payload: aiJson, generated_at: <span class="kw">new</span> <span class="fn">Date</span>() });
+    <span class="kw">await</span> supabase.<span class="fn">from</span>(<span class="str">'ai_cache'</span>).<span class="fn">upsert</span>({ user_id: 1, json_payload: aiJson });
+
+    <span class="cm">// Update sync metadata</span>
+    <span class="kw">await</span> db.syncMeta.<span class="fn">put</span>({ key: <span class="str">'sync'</span>, lastSyncedAt: <span class="kw">new</span> <span class="fn">Date</span>(), hasChanges: <span class="kw">false</span> });
+  }, SYNC_INTERVAL);
+
+  <span class="kw">return</span> () => <span class="fn">clearInterval</span>(timer);
+}, [isOnline]);</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label rose">Step 4 — Offline Chat UI</div>
+        <div class="task">
+          <div class="task-marker tm-rose">1</div>
+          <div class="task-body">
+            <div class="task-title">Load AI cache from Dexie</div>
+            <div class="task-desc">When isOnline = false, read the latest aiCache entry from IndexedDB</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">2</div>
+          <div class="task-body">
+            <div class="task-title">Render safe_questions as chips</div>
+            <div class="task-desc">Show the safe_questions array as tappable question buttons above the input bar</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">3</div>
+          <div class="task-body">
+            <div class="task-title">Keyword match on tap</div>
+            <div class="task-desc">On chip tap → look up quick_replies[keyword] or symptom_advice[keyword] → display reply</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">4</div>
+          <div class="task-body">
+            <div class="task-title">Disable free-text offline</div>
+            <div class="task-desc">Blur/disable the input field in offline mode. Show tooltip: "Suggestions only in offline mode"</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label teal">Step 5 — Reconnect Sync</div>
+        <div class="task">
+          <div class="task-marker tm-teal">1</div>
+          <div class="task-body">
+            <div class="task-title">Listen to window 'online' event</div>
+            <div class="task-desc">When network returns, trigger flushOfflineQueue()</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">2</div>
+          <div class="task-body">
+            <div class="task-title">flushOfflineQueue()</div>
+            <div class="task-desc">Query all Dexie messages where is_synced = false → batch insert to Supabase → mark synced</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">3</div>
+          <div class="task-body">
+            <div class="task-title">Trigger immediate AI sync</div>
+            <div class="task-desc">Don't wait for the 30-min timer — fire buildContextPayload() right on reconnect</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">4</div>
+          <div class="task-body">
+            <div class="task-title">Remove offline banner</div>
+            <div class="task-desc">Update Zustand isOnline = true → banner disappears, full chat UI restores</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full" style="margin-bottom:16px;">
+      <div class="card-label teal">Step 6 — PWA Setup</div>
+      <div class="task" style="padding:9px 0;">
+        <div class="task-marker tm-teal">1</div>
+        <div class="task-body">
+          <div class="task-title">Install next-pwa</div>
+          <div class="task-desc">npm install next-pwa → wrap next.config.js with withPWA({ dest: 'public' })</div>
+        </div>
+      </div>
+      <div class="task" style="padding:9px 0;">
+        <div class="task-marker tm-teal">2</div>
+        <div class="task-body">
+          <div class="task-title">Add manifest.json</div>
+          <div class="task-desc">Name, icons, theme_color (#e8425a), display: standalone → app is installable on mobile</div>
+        </div>
+      </div>
+      <div class="task" style="padding:9px 0;">
+        <div class="task-marker tm-teal">3</div>
+        <div class="task-body">
+          <div class="task-title">Cache app shell only</div>
+          <div class="task-desc">Don't try to cache Supabase or n8n API calls via service worker — let Dexie handle data offline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SCHEMA ══════════ -->
+  <div id="schema" class="section">
+    <div class="sec-header">
+      <div class="sec-icon slate">🗄️</div>
+      <div>
+        <div class="sec-title">Database Schema</div>
+        <div class="sec-desc">Simplified tables for prototype. Paste into Supabase SQL Editor and run.</div>
+      </div>
+    </div>
+
+    <div class="alert a-info">
+      <span class="alert-icon">💡</span>
+      <span>Using plain integer IDs for prototype speed. Before production, switch all PKs to <code>uuid primary key default gen_random_uuid()</code> and enable Row Level Security.</span>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label slate">profiles</div>
+        <div class="code-block"><span class="kw">create table</span> profiles (
+  id         bigint generated always as identity <span class="kw">primary key</span>,
+  user_name  text,
+  due_date   date,
+  language   text <span class="kw">default</span> <span class="str">'en'</span>,  <span class="cm">-- 'en' or 'bn'</span>
+  location   text,
+  relationship_to_mother text,
+  hospital_name  text,
+  food_prefs     text,
+  allergies      text,
+  created_at timestamptz <span class="kw">default</span> now()
+);</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label slate">conversations</div>
+        <div class="code-block"><span class="kw">create table</span> conversations (
+  id           bigint generated always as identity <span class="kw">primary key</span>,
+  user_id      bigint,
+  created_at   timestamptz <span class="kw">default</span> now(),
+  last_updated timestamptz <span class="kw">default</span> now()
+);</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label rose">messages <span class="badge b-rose">Core</span></div>
+        <div class="code-block"><span class="kw">create table</span> messages (
+  id              bigint generated always as identity <span class="kw">primary key</span>,
+  conversation_id bigint <span class="kw">references</span> conversations(id),
+  user_id         bigint,
+  sender_type     text, <span class="cm">-- 'user' | 'ai' | 'offline_ai'</span>
+  message_text    text,
+  created_at      timestamptz <span class="kw">default</span> now(),
+  is_synced       boolean <span class="kw">default</span> false
+);</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label rose">ai_cache <span class="badge b-rose">Core</span></div>
+        <div class="code-block"><span class="kw">create table</span> ai_cache (
+  id           bigint generated always as identity <span class="kw">primary key</span>,
+  user_id      bigint,
+  json_payload jsonb,
+  generated_at timestamptz <span class="kw">default</span> now(),
+  expires_at   timestamptz,
+  context_version int <span class="kw">default</span> 1
+);</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label slate">journals</div>
+        <div class="code-block"><span class="kw">create table</span> journals (
+  id               bigint generated always as identity <span class="kw">primary key</span>,
+  user_id          bigint,
+  mood             text,
+  symptoms         text[],
+  journal_thoughts text,
+  event_type       text,
+  journal_type     text,
+  milestone_notes  text,
+  created_at       timestamptz <span class="kw">default</span> now()
+);</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label slate">nutrition_logs</div>
+        <div class="code-block"><span class="kw">create table</span> nutrition_logs (
+  id                 bigint generated always as identity <span class="kw">primary key</span>,
+  user_id            bigint,
+  food_name          text,
+  meal_type          text, <span class="cm">-- breakfast/lunch/dinner/snack</span>
+  nutrition_category text,
+  log_date           date <span class="kw">default</span> current_date
+);</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label slate">appointments</div>
+        <div class="code-block"><span class="kw">create table</span> appointments (
+  id               bigint generated always as identity <span class="kw">primary key</span>,
+  user_id          bigint,
+  doctor_name      text,
+  appointment_date timestamptz,
+  appointment_type text,
+  notes            text
+);</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label slate">added_doctors</div>
+        <div class="code-block"><span class="kw">create table</span> added_doctors (
+  id               bigint generated always as identity <span class="kw">primary key</span>,
+  user_id          bigint,
+  doctor_name      text,
+  doctor_specialty text,
+  hospital         text,
+  phone_number     text,
+  doctor_email     text
+);</div>
+      </div>
+    </div>
+
+    <div class="card full" style="margin-bottom:16px;">
+      <div class="card-label rose">AI Cache JSON Payload Shape</div>
+      <div class="code-block">{
+  <span class="str">"mood_summary"</span>:        <span class="str">"Feeling anxious over past 2 days"</span>,
+  <span class="str">"safe_questions"</span>:       [<span class="str">"Is my headache normal?"</span>, <span class="str">"What can I eat for nausea?"</span>, ...],
+  <span class="str">"quick_replies"</span>:        { <span class="str">"headache"</span>: <span class="str">"Mild headaches are common..."</span>, ... },
+  <span class="str">"symptom_advice"</span>:       { <span class="str">"nausea"</span>: <span class="str">"Try eating small portions..."</span>, ... },
+  <span class="str">"nutrition_alerts"</span>:     [<span class="str">"Low iron detected in logs this week"</span>],
+  <span class="str">"doctor_reminders"</span>:     [<span class="str">"Checkup with Dr. Rahman on Friday"</span>],
+  <span class="str">"emergency_flags"</span>:      [<span class="str">"If bleeding, call doctor immediately"</span>],
+  <span class="str">"language"</span>:             <span class="str">"bn"</span>
+}</div>
+    </div>
+  </div>
+
+  <!-- ══════════ OFFLINE AI ══════════ -->
+  <div id="offline" class="section">
+    <div class="sec-header">
+      <div class="sec-icon teal">📶</div>
+      <div>
+        <div class="sec-title">Offline AI Flow</div>
+        <div class="sec-desc">How the app behaves without network. Pre-cached suggestions, no live AI inference.</div>
+      </div>
+    </div>
+
+    <div class="alert a-danger">
+      <span class="alert-icon">🚫</span>
+      <span><strong>NEVER allow open-ended AI chat offline.</strong> This is a healthcare app. Offline must only serve pre-generated, vetted suggestions. Free-text input must be disabled when offline.</span>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label teal">Online → Cache Phase</div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">1</div>
+            <div class="flow-step-title">Timer fires (every 30 min)</div>
+            <div class="flow-step-desc">Check: isOnline AND hasChanges. If both true → proceed to build context.</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">2</div>
+            <div class="flow-step-title">Build context payload</div>
+            <div class="flow-step-desc">Mood (3d), symptoms (3d), food logs (7d), upcoming appointment, delta messages, profile</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">3</div>
+            <div class="flow-step-title">POST to n8n webhook</div>
+            <div class="flow-step-desc">n8n formats the AI prompt → calls AI → returns structured JSON</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-teal"></div>
+            <div class="flow-step-num">4</div>
+            <div class="flow-step-title">Store AI JSON in both places</div>
+            <div class="flow-step-desc">→ Dexie aiCache (instant, always available offline)<br/>→ Supabase ai_cache (backup + analytics later)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label rose">Offline → Use Cache Phase</div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">1</div>
+            <div class="flow-step-title">Network drops → isOnline = false</div>
+            <div class="flow-step-desc">Offline banner shown. Input bar disabled. Chat switches to suggestion mode.</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">2</div>
+            <div class="flow-step-title">Load cache from Dexie</div>
+            <div class="flow-step-desc">Read latest aiCache entry. Show safe_questions as tap-able question chips.</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">3</div>
+            <div class="flow-step-title">User taps a chip</div>
+            <div class="flow-step-desc">Keyword from chip → match in quick_replies or symptom_advice → display answer. Save to Dexie with is_synced = false.</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-dot fd-rose"></div>
+            <div class="flow-step-num">4</div>
+            <div class="flow-step-title">Network returns</div>
+            <div class="flow-step-desc">Flush offline messages to Supabase → fire immediate context sync → restore full chat UI.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full" style="margin-bottom:0;">
+      <div class="card-label teal">What the AI cache must contain (n8n prompt instructions)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Cache Field</th><th>Used For</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>safe_questions</strong></td><td>Render as tap-able chips in offline chat</td><td>"Is my headache normal at 28 weeks?"</td></tr>
+            <tr><td><strong>quick_replies</strong></td><td>Keyword → answer map for chip responses</td><td>{ "headache": "Mild headaches are common..." }</td></tr>
+            <tr><td><strong>symptom_advice</strong></td><td>Symptom keyword → safe guidance</td><td>{ "nausea": "Try ginger tea, small meals..." }</td></tr>
+            <tr><td><strong>nutrition_alerts</strong></td><td>Proactive warnings shown in offline banner</td><td>"Low iron this week — try spinach"</td></tr>
+            <tr><td><strong>doctor_reminders</strong></td><td>Show upcoming visit reminders offline</td><td>"Dr. Rahman visit in 2 days"</td></tr>
+            <tr><td><strong>emergency_flags</strong></td><td>Always shown — never depend on AI response</td><td>"If bleeding, call emergency immediately"</td></tr>
+            <tr><td><strong>mood_summary</strong></td><td>Context for display in UI only</td><td>"Feeling anxious over 2 days"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CHAT SYNC ══════════ -->
+  <div id="chat" class="section">
+    <div class="sec-header">
+      <div class="sec-icon rose">💬</div>
+      <div>
+        <div class="sec-title">Chat Storage & Sync</div>
+        <div class="sec-desc">How messages are written, stored, and synced across online and offline states.</div>
+      </div>
+    </div>
+
+    <div class="alert a-info">
+      <span class="alert-icon">💡</span>
+      <span><strong>Dual-write pattern:</strong> Write to Dexie first (always instant), then Supabase async if online. This makes chat feel fast even on 3G and works seamlessly offline.</span>
+    </div>
+
+    <div class="card full" style="margin-bottom:16px;">
+      <div class="card-label rose">Message lifecycle</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Step</th><th>Action</th><th>is_synced</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>User types + sends message</td><td>—</td></tr>
+            <tr><td>2</td><td>Optimistic UI update (local state)</td><td>—</td></tr>
+            <tr><td>3</td><td>Write to Dexie messages store</td><td><span class="badge b-amber">false</span></td></tr>
+            <tr><td>4a (online)</td><td>Write to Supabase messages table → success → update Dexie</td><td><span class="badge b-teal">true</span></td></tr>
+            <tr><td>4b (offline)</td><td>Stay in Dexie only. Show "will sync" indicator.</td><td><span class="badge b-amber">false</span></td></tr>
+            <tr><td>5 (reconnect)</td><td>Flush all is_synced=false from Dexie → batch insert Supabase</td><td><span class="badge b-teal">true</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-label rose">What to send to AI (Delta, not full history)</div>
+        <div class="task">
+          <div class="task-marker tm-rose">✓</div>
+          <div class="task-body">
+            <div class="task-title">Messages since lastSyncedAt only</div>
+            <div class="task-desc">db.messages.where('created_at').above(lastSyncedAt).toArray()</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">✓</div>
+          <div class="task-body">
+            <div class="task-title">Cap at last 20 messages</div>
+            <div class="task-desc">If user sent 100 messages in 30 min, only send last 20 to keep token cost low</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-rose">✓</div>
+          <div class="task-body">
+            <div class="task-title">Summarised context — not raw rows</div>
+            <div class="task-desc">Reduce 7 days of nutrition logs to a text summary. Same for mood/symptoms.</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-gray">✗</div>
+          <div class="task-body">
+            <div class="task-title">Do NOT send full conversation history</div>
+            <div class="task-desc">Expensive, slow, unnecessary. AI has context from previous cache cycles.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label teal">Chat rendering</div>
+        <div class="task">
+          <div class="task-marker tm-teal">1</div>
+          <div class="task-body">
+            <div class="task-title">Always render from Dexie</div>
+            <div class="task-desc">Load chat messages from IndexedDB for display — works offline and is instant</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">2</div>
+          <div class="task-body">
+            <div class="task-title">Paginate (load last 50)</div>
+            <div class="task-desc">db.messages.orderBy('created_at').reverse().limit(50).toArray()</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">3</div>
+          <div class="task-body">
+            <div class="task-title">Show sync indicator per message</div>
+            <div class="task-desc">Small clock icon if is_synced=false, checkmark if synced. Users trust visible status.</div>
+          </div>
+        </div>
+        <div class="task">
+          <div class="task-marker tm-teal">4</div>
+          <div class="task-body">
+            <div class="task-title">sender_type styling</div>
+            <div class="task-desc">'user' = right-aligned. 'ai' = left-aligned. 'offline_ai' = left-aligned with offline badge.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ STACK ══════════ -->
+  <div id="stack" class="section">
+    <div class="sec-header">
+      <div class="sec-icon amber">⚙️</div>
+      <div>
+        <div class="sec-title">Final Tech Stack</div>
+        <div class="sec-desc">Every tool, why it's here, and what to install.</div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="stack-item">
+        <div class="stack-layer">Frontend</div>
+        <div class="stack-name">Next.js (App Router)</div>
+        <div class="stack-why">You're already on it. PWA support, API routes if needed, fast dev experience.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">State Management</div>
+        <div class="stack-name">Zustand</div>
+        <div class="stack-why">isOnline flag, current user, chat state. Simple, no boilerplate.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">Styling</div>
+        <div class="stack-name">Tailwind CSS</div>
+        <div class="stack-why">Already in your stack. Fast iteration for prototype.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">Offline Database</div>
+        <div class="stack-name">Dexie.js</div>
+        <div class="stack-why">Best IndexedDB wrapper. TypeScript support, query API, works everywhere.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">Backend / DB</div>
+        <div class="stack-name">Supabase</div>
+        <div class="stack-why">PostgreSQL + REST API out of the box. Free tier works for prototype.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">AI Pipeline</div>
+        <div class="stack-name">n8n</div>
+        <div class="stack-why">Visual workflow builder. Easy to change context format without redeploying.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">AI Model</div>
+        <div class="stack-name">OpenAI GPT-4o / Gemini</div>
+        <div class="stack-why">Both support structured JSON output. Use GPT-4o for Bangla language quality.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">PWA</div>
+        <div class="stack-name">next-pwa + Workbox</div>
+        <div class="stack-why">App shell caching, installable on Android. Works with Next.js out of the box.</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-layer">Server Data Sync</div>
+        <div class="stack-name">TanStack Query</div>
+        <div class="stack-why">Optional for prototype but great for Supabase data fetching with caching and stale-while-revalidate.</div>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <div class="card full" style="margin-bottom:16px;">
+      <div class="card-label amber">Install commands (run once)</div>
+      <div class="code-block"><span class="cm"># Core backend + offline</span>
+npm install @supabase/supabase-js dexie zustand
+
+<span class="cm"># PWA</span>
+npm install next-pwa
+
+<span class="cm"># Optional but recommended</span>
+npm install @tanstack/react-query</div>
+    </div>
+
+    <div class="alert a-warn">
+      <span class="alert-icon">⚠️</span>
+      <span><strong>Do NOT use sessionStorage</strong> for AI cache or chat. It clears on tab close — useless for offline persistence. Always use <strong>IndexedDB via Dexie</strong> for anything that must survive offline.</span>
+    </div>
+
+    <div class="card full">
+      <div class="card-label amber">Environment variables needed (.env.local)</div>
+      <div class="code-block">NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJI...
+N8N_WEBHOOK_URL=https://your-n8n-instance.com/webhook/maternity-context</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+</script>
+</body>
+</html>
